@@ -1,6 +1,8 @@
 "use server";
 import { prisma } from "@/lib/db";
 import { currentUser } from "@clerk/nextjs/server";
+import { error } from "console";
+import { success } from "zod";
 
 export const onBoardUser = async () => {
   try {
@@ -66,11 +68,14 @@ export const getCurrentUserData = async () => {
   try {
     const user = await currentUser();
     if (!user) {
-      return { success: false, error: "No Authorized user found" };
+      return null;
     }
     const data = await prisma.user.findUnique({
       where: { clerkId: user.id },
     });
     return data;
-  } catch (error) {}
+  } catch (error) {
+    console.log(error);
+    return null;
+  }
 };

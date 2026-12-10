@@ -3,17 +3,20 @@
 import { Spinner } from "@/components/ui/spinner";
 import { useEditor } from "@/hooks/use-editor";
 import CodeEditorPanel from "@/modules/problems/components/code-editor-panel";
+import { ExecutionResults } from "@/modules/problems/components/execution-results";
 import { ProblemDescription } from "@/modules/problems/components/problem-description";
 import { ProblemHeader } from "@/modules/problems/components/problem-header";
 import { Problemtabs } from "@/modules/problems/components/problem-tabs";
 import TestCasesPanel from "@/modules/problems/components/testcases-panel";
 import { useProblem } from "@/modules/problems/hooks/use-problem";
+import useSubmissionHistory from "@/modules/problems/hooks/use-submission-history";
 import { useParams } from "next/navigation";
 import React from "react";
 
 const ProblemSolvePage = () => {
   const params = useParams<{ id: string }>();
   const { problem, isLoading } = useProblem(params.id);
+  const { submissionHistory } = useSubmissionHistory(params.id);
   const {
     code,
     executionResponse,
@@ -45,7 +48,10 @@ const ProblemSolvePage = () => {
               problem={problem}
               selectedLanguage="JAVASCRIPT"
             />
-            <Problemtabs problem={problem} />
+            <Problemtabs
+              problem={problem}
+              submissionHistory={submissionHistory}
+            />
           </div>
           {/*Right Panel */}
           <div className="space-y-6">
@@ -60,6 +66,8 @@ const ProblemSolvePage = () => {
               isRunning={isRunning}
             />
             <TestCasesPanel testCases={problem?.testCases ?? []} />
+
+            <ExecutionResults executionResponse={executionResponse} />
           </div>
         </div>
       </div>

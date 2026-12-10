@@ -2,8 +2,9 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FileText, Lightbulb, Trophy } from "lucide-react";
 import React from "react";
+import SubmissionHistory from "./submission-history";
 
-export function Problemtabs({ problem }: any) {
+export function Problemtabs({ problem, submissionHistory }: any) {
   return (
     <Card>
       <CardContent className="p-3">
@@ -27,8 +28,7 @@ export function Problemtabs({ problem }: any) {
           </TabsList>
           <TabsContent value="submissions" className="p-6">
             <div className="">
-              {/* <SubmissionHistory submissions={submissions} /> */}
-              {problem?.submissions || "submissions not available yet."}
+              <SubmissionHistory submissions={submissionHistory} />
             </div>
           </TabsContent>
           <TabsContent value="editorial" className="p-6">

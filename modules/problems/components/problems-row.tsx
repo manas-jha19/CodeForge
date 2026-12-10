@@ -34,7 +34,7 @@ export function ProblemRow({
   onDelete,
   onSave,
 }: ProblemRowProps) {
-  const isSolved = problem.solvedBy?.includes(user?.id ?? "") ?? false;
+  const isSolved = (problem.solvedBy?.length ?? 0) > 0;
 
   return (
     <TableRow>

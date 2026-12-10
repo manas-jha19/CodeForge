@@ -1,5 +1,8 @@
 "use client";
+import { getJudge0LanguageId } from "@/lib/judge0";
+import { executeCode } from "@/modules/actions";
 import { useEffect, useState } from "react";
+import { toast } from "sonner";
 
 export function useEditor(problem: any, initialLanugauge = "JAVASCRIPT") {
   const [selectedLanguage, setSelectLanguage] = useState(initialLanugauge);
@@ -14,9 +17,37 @@ export function useEditor(problem: any, initialLanugauge = "JAVASCRIPT") {
     }
   }, [selectedLanguage, problem]);
 
-  const handleRun = () => {};
+  const handleRun = () => {
+    toast.success("This is your assignment");
+  };
 
-  const handleSubmit = () => {};
+  const handleSubmit = async () => {
+    if (!problem) return;
+
+    try {
+      setIsRunning(true);
+      const language_id = getJudge0LanguageId(selectedLanguage);
+      const stdin = problem.testCases.map((tc: any) => tc.input);
+      const expected_outputs = problem.testCases.map((tc: any) => tc.output);
+
+      const res = await executeCode(
+        code,
+        language_id,
+        stdin,
+        expected_outputs,
+        problem.id,
+      );
+      setExecutionResponse(res);
+      if (res.success) {
+        toast.success("Code execution successfully !");
+      }
+    } catch (error) {
+      console.error("Error executing code", error);
+      toast.error("Error execeuting code");
+    } finally {
+      setIsRunning(false);
+    }
+  };
 
   return {
     selectedLanguage,

@@ -7,7 +7,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 
-import { Code, Send, Store } from "lucide-react";
+import { Code, Send } from "lucide-react";
 import { useTheme } from "next-themes";
 
 import React from "react";
@@ -74,6 +74,7 @@ function CodeEditorPanel({
             {isRunning ? "Running...." : "Run"}
           </Button>
           <Button
+            onClick={onSubmit}
             value={onSubmit}
             disabled={isSubmitting}
             className="flex items-center gap-2"
