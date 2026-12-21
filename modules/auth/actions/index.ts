@@ -1,8 +1,6 @@
 "use server";
 import { prisma } from "@/lib/db";
 import { currentUser } from "@clerk/nextjs/server";
-import { error } from "console";
-import { success } from "zod";
 
 export const onBoardUser = async () => {
   try {
@@ -72,6 +70,39 @@ export const getCurrentUserData = async () => {
     }
     const data = await prisma.user.findUnique({
       where: { clerkId: user.id },
+      include: {
+        submission: {
+          include: {
+            problem: {
+              select: {
+                id: true,
+                title: true,
+                difficulty: true,
+              },
+            },
+          },
+          orderBy: { createdAt: "desc" },
+        },
+        solvedProblem: true,
+        playlist: {
+          include: {
+            problemInPlaylist: {
+              include: {
+                problem: {
+                  select: {
+                    id: true,
+                    title: true,
+                    difficulty: true,
+                  },
+                },
+              },
+            },
+          },
+          orderBy: {
+            createdAt: "desc",
+          },
+        },
+      },
     });
     return data;
   } catch (error) {

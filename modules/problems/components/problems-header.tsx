@@ -12,7 +12,7 @@ const ProblemsHeader = ({ onCreatePlaylist }: any) => {
           Manage and solve coding problems
         </p>
       </div>
-      <Button className="gap-2">
+      <Button className="gap-2" onClick={onCreatePlaylist}>
         <Plus className="h-4 w-4" />
         Create Playlist
       </Button>
