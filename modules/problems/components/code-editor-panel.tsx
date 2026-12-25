@@ -1,4 +1,5 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+"use client";
+
 import {
   Select,
   SelectContent,
@@ -6,85 +7,81 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-
-import { Code, Send } from "lucide-react";
+import { Editor, type Monaco } from "@monaco-editor/react";
+import { Code2 } from "lucide-react";
 import { useTheme } from "next-themes";
-
 import React from "react";
-import { LANGUAGES } from "../schema";
 import {
   EDITOR_OPTIONS,
   getEditorLanguage,
   LANGUAGE_OPTION,
 } from "../constant";
-import { Editor } from "@monaco-editor/react";
-import { Button } from "@/components/ui/button";
 
 function CodeEditorPanel({
   code,
   onCodeChange,
   onLanguageChange,
-  onRun,
-  onSubmit,
-  isRunning,
-  isSubmitting,
   selectedLanguage,
 }: any) {
-  const { theme } = useTheme();
+  const { resolvedTheme } = useTheme();
+
+  const handleBeforeMount = (monaco: Monaco) => {
+    monaco.editor.defineTheme("codeforge-matte", {
+      base: "vs-dark",
+      inherit: true,
+      rules: [],
+      colors: {
+        "editor.background": "#111319",
+        "editor.lineHighlightBackground": "#ffffff07",
+        "editorLineNumber.foreground": "#52525b",
+        "editorLineNumber.activeForeground": "#a1a1aa",
+      },
+    });
+  };
+
   return (
-    <Card>
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2">
-            <Code className="size-5" />
-            Code Editor
-          </CardTitle>
-          <Select value={selectedLanguage} onValueChange={onLanguageChange}>
-            <SelectTrigger className="w-32">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {LANGUAGE_OPTION.map((language) => (
-                <SelectItem value={language.value} key={language.value}>
-                  {language.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+    <div className="flex h-full flex-col overflow-hidden rounded-xl border border-zinc-200/90 bg-white dark:border-zinc-800/80 dark:bg-[#111319]">
+      <div className="flex h-10 shrink-0 items-center justify-between border-b border-zinc-200/80 bg-zinc-50/70 px-3.5 dark:border-zinc-800/80 dark:bg-[#0d0f14]">
+        <div className="flex items-center gap-2 text-xs font-medium text-zinc-700 dark:text-zinc-200">
+          <Code2 className="h-3.5 w-3.5 text-blue-600 dark:text-cyan-400" />
+          <span>Code</span>
         </div>
-      </CardHeader>
-      <CardContent>
-        <div className="border rounded-lg overflow-hidden">
-          <Editor
-            height={"27rem"}
-            language={getEditorLanguage(selectedLanguage)}
-            value={code}
-            onChange={(value: string | undefined) => onCodeChange(value || "")}
-            theme={theme === "dark" ? "vs-dark" : "light"}
-            options={EDITOR_OPTIONS}
-          />
-        </div>
-        <div className="flex gap-3 mt-4">
-          <Button
-            onClick={onRun}
-            variant={"outline"}
-            disabled={isRunning}
-            className="flex items-center gap-2"
-          >
-            {isRunning ? "Running...." : "Run"}
-          </Button>
-          <Button
-            onClick={onSubmit}
-            value={onSubmit}
-            disabled={isSubmitting}
-            className="flex items-center gap-2"
-          >
-            <Send className="h-4 w-4" />
-            {isSubmitting ? "Submitting...." : "Submit"}
-          </Button>
-        </div>
-      </CardContent>
-    </Card>
+
+        <Select value={selectedLanguage} onValueChange={onLanguageChange}>
+          <SelectTrigger className="h-7 w-32 rounded-md border-zinc-200 bg-white text-xs font-medium dark:border-zinc-700/80 dark:bg-zinc-900">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {LANGUAGE_OPTION.map((language) => (
+              <SelectItem
+                value={language.value}
+                key={language.value}
+                className="text-xs"
+              >
+                {language.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="min-h-85 flex-1 lg:min-h-0">
+        <Editor
+          height="100%"
+          language={getEditorLanguage(selectedLanguage)}
+          value={code}
+          onChange={(value: string | undefined) => onCodeChange(value || "")}
+          beforeMount={handleBeforeMount}
+          theme={resolvedTheme === "dark" ? "codeforge-matte" : "light"}
+          options={{
+            ...EDITOR_OPTIONS,
+            automaticLayout: true,
+            fontFamily: "var(--font-jetbrains-mono), monospace",
+            padding: { top: 14, bottom: 14 },
+          }}
+        />
+      </div>
+    </div>
   );
 }
 

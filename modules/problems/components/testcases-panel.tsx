@@ -1,54 +1,58 @@
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import React from "react";
+"use client";
 
-function TestCasesPanel({ testCases }: any) {
+import { cn } from "@/lib/utils";
+import React, { useState } from "react";
+
+function TestCasesPanel({ testCases = [] }: any) {
+  const [activeIndex, setActiveIndex] = useState(0);
+
   if (!testCases || testCases.length === 0) {
-    return null;
+    return (
+      <div className="flex h-full items-center justify-center text-xs text-zinc-500">
+        No test cases available for this problem.
+      </div>
+    );
   }
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Test Cases</CardTitle>
-        <CardDescription>
-          Run your code against these test cases
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <ScrollArea className="h-48">
-          <div className="space-y-4">
-            {testCases.map((testCase: any, index: number) => (
-              <TestCasesItem key={index} testCase={testCase} index={index} />
-            ))}
-          </div>
-        </ScrollArea>
-      </CardContent>
-    </Card>
-  );
-}
 
-function TestCasesItem({ testCase, index }: any) {
+  const currentCase = testCases[activeIndex] ?? testCases[0];
+
   return (
-    <div className="border rounded-lg p-3">
-      <div className="text-sm font-medium mb-2">Test Case {index + 1}</div>
-      <div className="space-y-1 text-sm">
-        <div>
-          <span className="text-muted-foreground">Input: </span>
-          <code className="bg-muted px-2 py-1 text-xs rounded">
-            {testCase.input}
-          </code>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-1.5">
+        {testCases.map((_: any, index: number) => (
+          <button
+            key={index}
+            type="button"
+            onClick={() => setActiveIndex(index)}
+            className={cn(
+              "rounded-md px-3 py-1 font-mono text-xs font-medium transition-colors",
+              activeIndex === index
+                ? "bg-zinc-200/80 text-zinc-950 dark:bg-zinc-800 dark:text-white"
+                : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800/50 dark:hover:text-zinc-200",
+            )}
+          >
+            Case {index + 1}
+          </button>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="space-y-1.5">
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            Input
+          </p>
+          <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg border border-zinc-200/80 bg-zinc-50 px-3 py-2 font-mono text-xs text-zinc-900 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-100">
+            {currentCase?.input}
+          </pre>
         </div>
-        <div className="mt-4">
-          <span className="text-muted-foreground">Expected: </span>
-          <code className="bg-muted px-2 py-1 text-xs rounded">
-            {testCase.output}
-          </code>
+
+        <div className="space-y-1.5">
+          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
+            Expected Output
+          </p>
+          <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg border border-zinc-200/80 bg-zinc-50 px-3 py-2 font-mono text-xs text-zinc-900 dark:border-zinc-800 dark:bg-[#0d0f14] dark:text-zinc-100">
+            {currentCase?.output}
+          </pre>
         </div>
       </div>
     </div>

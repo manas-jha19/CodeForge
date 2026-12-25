@@ -4,25 +4,36 @@ export function ExampleSection({ example, index }: any) {
   if (!example) return null;
 
   return (
-    <div>
-      <h3 className="font-semibold text-lg mb-3">Example: {index + 1}</h3>
-      <div className="bg-muted p-4 rounded-lg space-y-2">
+    <div className="space-y-2">
+      <h3 className="text-[13px] font-semibold text-zinc-900 dark:text-zinc-100">
+        Example {index + 1}
+      </h3>
+
+      <div className="space-y-1.5 rounded-lg border border-zinc-200/80 bg-zinc-50/80 p-3.5 font-mono text-xs dark:border-zinc-800/80 dark:bg-[#0d0f14]">
         <div>
-          <span className="font-medium text-amber-400">Input: </span>
-          <code className="text-sm dark:bg-zinc-900 bg-zinc-200 text-zinc-900 dark:text-zinc-200 px-2 py-1 rounded">
+          <span className="font-medium text-zinc-500 dark:text-zinc-400">
+            Input:{" "}
+          </span>
+          <span className="text-zinc-900 dark:text-zinc-100">
             {example?.input}
-          </code>
+          </span>
         </div>
+
         <div>
-          <span className="font-medium text-amber-400">Output: </span>
-          <code className="text-sm dark:bg-zinc-900 bg-zinc-200 dark:text-zinc-200 text-zinc-900 px-2 py-1 rounded">
+          <span className="font-medium text-zinc-500 dark:text-zinc-400">
+            Output:{" "}
+          </span>
+          <span className="text-zinc-900 dark:text-zinc-100">
             {example?.output}
-          </code>
+          </span>
         </div>
+
         {example.explanation && (
-          <div>
-            <span className="font-medium">Explanation: </span>
-            <span className="text-sm">{example.explanation}</span>
+          <div className="pt-1.5 font-sans text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
+            <span className="font-medium text-zinc-800 dark:text-zinc-200">
+              Explanation:{" "}
+            </span>
+            {example.explanation}
           </div>
         )}
       </div>

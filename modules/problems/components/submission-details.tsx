@@ -11,17 +11,26 @@ import React from "react";
 
 const SubmissionDetails = ({ submission }: any) => {
   const isSuccess = submission.status === "Accepted";
-  const averageMemory = submission.memory
-    ? JSON.parse(submission.memory).reduce(
-        (a, b) => parseFloat(a) + parseFloat(b),
-        0,
-      ) / JSON.parse(submission.memory).length
-    : 0;
-  const averageTime = submission.time
-    ? JSON.parse(submission.time)
-        .map((t) => parseFloat(t.replace(" s", "")))
-        .reduce((a, b) => a + b, 0) / JSON.parse(submission.memory).length
-    : 0;
+  const parseMetric = (value: string | null, stripSuffix = ""): number => {
+    if (!value) return 0;
+    try {
+      const values = JSON.parse(value) as unknown[];
+      const numbers = values
+        .map((item) =>
+          Number.parseFloat(
+            typeof item === "string" ? item.replace(stripSuffix, "") : String(item),
+          ),
+        )
+        .filter(Number.isFinite);
+      return numbers.length
+        ? numbers.reduce((total, number) => total + number, 0) / numbers.length
+        : 0;
+    } catch {
+      return 0;
+    }
+  };
+  const averageMemory = parseMetric(submission.memory);
+  const averageTime = parseMetric(submission.time, " s");
   return (
     <Card className="w-full">
       <CardHeader>
