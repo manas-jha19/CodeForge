@@ -1,34 +1,38 @@
 "use client";
+
 import { getJudge0LanguageId } from "@/lib/judge0";
+import type { ExecutionResponse, ProblemTestCase } from "@/lib/types";
 import { executeCode } from "@/modules/actions";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-export function useEditor(problem: any, initialLanugauge = "JAVASCRIPT") {
-  const [selectedLanguage, setSelectLanguage] = useState(initialLanugauge);
+export function useEditor(problem: any, initialLanguage = "JAVASCRIPT") {
+  const [selectedLanguage, setSelectLanguage] = useState(initialLanguage);
   const [code, setCode] = useState("");
   const [isRunning, setIsRunning] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [executionResponse, setExecutionResponse] = useState(null);
+  const [executionResponse, setExecutionResponse] =
+    useState<ExecutionResponse | null>(null);
 
   useEffect(() => {
     if (problem?.codeSnippets?.[selectedLanguage]) {
-      setCode(problem?.codeSnippets?.[selectedLanguage] ?? "");
+      setCode(problem.codeSnippets[selectedLanguage] ?? "");
     }
   }, [selectedLanguage, problem]);
 
   const handleRun = () => {
-    toast.success("This is your assignment");
+    toast.info("Use Submit to run your code against all test cases.");
   };
 
   const handleSubmit = async () => {
     if (!problem) return;
 
     try {
-      setIsRunning(true);
+      setIsSubmitting(true);
       const language_id = getJudge0LanguageId(selectedLanguage);
-      const stdin = problem.testCases.map((tc: any) => tc.input);
-      const expected_outputs = problem.testCases.map((tc: any) => tc.output);
+      const testCases = (problem.testCases as ProblemTestCase[]) ?? [];
+      const stdin = testCases.map((tc) => tc.input);
+      const expected_outputs = testCases.map((tc) => tc.output);
 
       const res = await executeCode(
         code,
@@ -37,15 +41,19 @@ export function useEditor(problem: any, initialLanugauge = "JAVASCRIPT") {
         expected_outputs,
         problem.id,
       );
-      setExecutionResponse(res);
-      if (res.success) {
-        toast.success("Code execution successfully !");
+
+      setExecutionResponse(res as ExecutionResponse);
+
+      if (res?.success) {
+        toast.success("Code executed successfully!");
+      } else {
+        toast.error(res?.error || "Code execution failed.");
       }
     } catch (error) {
-      console.error("Error executing code", error);
-      toast.error("Error execeuting code");
+      console.error("Error executing code:", error);
+      toast.error("Error executing code");
     } finally {
-      setIsRunning(false);
+      setIsSubmitting(false);
     }
   };
 

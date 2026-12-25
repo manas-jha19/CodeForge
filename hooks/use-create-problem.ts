@@ -1,11 +1,15 @@
 "use client";
-import { useForm, useFieldArray } from "react-hook-form";
-import { toast, Toaster } from "sonner";
+
+import { SAMPLE_PROBLEMS } from "@/modules/problems/constant/sample-problems";
+import { defaultFormValues, problemSchema } from "@/modules/problems/schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { defaultFormValues, problemSchema } from "@/modules/problems/schema";
-import { SAMPLE_PROBLEMS } from "@/modules/problems/constant/sample-problems";
+import { useFieldArray, useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
+
+type CreateProblemFormValues = z.infer<typeof problemSchema>;
 
 export function useCreateProblem() {
   const router = useRouter();
@@ -16,6 +20,7 @@ export function useCreateProblem() {
     resolver: zodResolver(problemSchema),
     defaultValues: defaultFormValues,
   });
+
   const testCasesArray = useFieldArray({
     control: form.control,
     name: "testCases",
@@ -25,18 +30,19 @@ export function useCreateProblem() {
     control: form.control,
     name: "tags" as any,
   });
-  const onSubmit = async (values: typeof defaultFormValues) => {
+
+  const onSubmit = async (values: CreateProblemFormValues) => {
     try {
       setIsLoading(true);
       const response = await fetch("/api/create-problem", {
         method: "POST",
         headers: {
-          "content-type": "application/json",
+          "Content-Type": "application/json",
         },
         body: JSON.stringify(values),
       });
+
       const data = await response.json();
-      console.log("Create Problem Response:", response.status, data);
       if (!response.ok || !data.success) {
         toast.error(data.error || "Failed to create problem");
         return;
@@ -45,17 +51,19 @@ export function useCreateProblem() {
       toast.success("Problem created successfully!");
       router.push("/problems");
     } catch (error) {
-      console.log("Problem creating error", error);
+      console.error("Problem creating error:", error);
       toast.error("Failed to create problem");
     } finally {
       setIsLoading(false);
     }
   };
-  const onInvalid = (errors: any) => {
+
+  const onInvalid = (errors: unknown) => {
     console.error("Form Validation Errors:", errors);
     toast.error("Please check all required fields!");
   };
-  const loadSampleData = async (values: any) => {
+
+  const loadSampleData = () => {
     const sampleData =
       SAMPLE_PROBLEMS[sampleType as keyof typeof SAMPLE_PROBLEMS];
     tagsArray.replace(sampleData.tags.map((tag) => tag));
