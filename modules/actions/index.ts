@@ -4,11 +4,18 @@ import { prisma } from "@/lib/db";
 import { getLanguageName, pollBatchResults, submitBatch } from "@/lib/judge0";
 
 export const getAllProblems = async () => {
+  const user = await getCurrentUserData();
   try {
-    const user = await getCurrentUserData();
     const problems = await prisma.problem.findMany({
       include: {
-        solvedBy: true,
+        solvedBy: {
+          where: {
+            userId: user?.id ?? "",
+          },
+          select: {
+            id: true,
+          },
+        },
       },
       orderBy: {
         createdAt: "desc",

@@ -3,9 +3,8 @@ import { prisma } from "@/lib/db";
 import { currentUser } from "@clerk/nextjs/server";
 
 export const onBoardUser = async () => {
+  const user = await currentUser();
   try {
-    const user = await currentUser();
-
     if (!user) {
       return { success: false, error: "No authenticate user" };
     }
@@ -42,9 +41,8 @@ export const onBoardUser = async () => {
 };
 
 export const currentRole = async () => {
+  const user = await currentUser();
   try {
-    const user = await currentUser();
-
     if (!user) {
       return { success: false, error: "No authenticate user" };
     }
@@ -63,8 +61,8 @@ export const currentRole = async () => {
 };
 
 export const getCurrentUserData = async () => {
+  const user = await currentUser();
   try {
-    const user = await currentUser();
     if (!user) {
       return null;
     }
