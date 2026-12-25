@@ -9,9 +9,9 @@ const ProfileHeader = ({ userData }: { userData: any }) => {
     "CodeForge User";
 
   return (
-    <Card className="group relative isolate overflow-hidden rounded-3xl border border-border/60 bg-card/70 shadow-lg shadow-primary/[0.03] backdrop-blur-2xl">
+    <Card className="group relative isolate overflow-hidden rounded-3xl border border-border/60 bg-card/70 shadow-lg shadow-primary/3 backdrop-blur-2xl">
       {/* Background decoration */}
-      <div className="absolute inset-0 -z-10 bg-linear-to-br from-blue-500/[0.09] via-transparent to-violet-500/[0.12]" />
+      <div className="absolute inset-0 -z-10 bg-linear-to-br from-blue-500/9 via-transparent to-violet-500/12" />
 
       <div className="absolute -right-24 -top-32 -z-10 size-80 rounded-full bg-violet-500/10 blur-[100px]" />
 

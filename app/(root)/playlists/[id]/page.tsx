@@ -3,9 +3,11 @@ import { redirect, notFound } from "next/navigation";
 import Link from "next/link";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { ArrowLeft, Code2, FolderOpen } from "lucide-react";
+import { ArrowLeft, Code2, FolderOpen, Loader2 } from "lucide-react";
+import { Suspense } from "react";
+import LoadingSpinner from "@/components/loading-spinner";
 
-const PlaylistDetailPage = async ({
+const PlaylistDetailContent = async ({
   params,
 }: {
   params: Promise<{ id: string }>;
@@ -90,4 +92,14 @@ const PlaylistDetailPage = async ({
   );
 };
 
-export default PlaylistDetailPage;
+export default function PlaylistDetailPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  return (
+    <Suspense fallback={<LoadingSpinner name={"Playlist"} />}>
+      <PlaylistDetailContent params={params} />
+    </Suspense>
+  );
+}

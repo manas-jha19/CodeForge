@@ -1,10 +1,11 @@
+import LoadingSpinner from "@/components/loading-spinner";
 import { getCurrentUserData } from "@/modules/auth/actions";
 import SubmissionHistory from "@/modules/problems/components/submission-history";
 import UserInfoCard from "@/modules/profile/components/user-info-card";
 import { redirect } from "next/navigation";
-import React from "react";
+import React, { Suspense } from "react";
 
-const ProfilePage = async () => {
+const ProfileContent = async () => {
   const profileData = await getCurrentUserData();
   if (!profileData) {
     redirect("/");
@@ -17,5 +18,13 @@ const ProfilePage = async () => {
     </div>
   );
 };
+
+async function ProfilePage() {
+  return (
+    <Suspense fallback={<LoadingSpinner name="Profile" />}>
+      <ProfileContent />
+    </Suspense>
+  );
+}
 
 export default ProfilePage;
