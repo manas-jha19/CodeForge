@@ -6,18 +6,18 @@ import PlaylistSection from "./playlist-section";
 
 const UserInfoCard = ({ userData }: { userData: any }) => {
   return (
-    <div className="space-y-8 sm:space-y-10">
-      {/* User Information */}
+    <div className="space-y-6">
       <ProfileHeader userData={userData} />
-
-      {/* Coding Statistics */}
       <ProfileStats userData={userData} />
 
-      {/* Submission History */}
-      <SubmissionHistory submissions={userData.submission} />
-
-      {/* User Playlists */}
-      <PlaylistSection playlists={userData.playlist} />
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          <SubmissionHistory submissions={userData.submission || []} />
+        </div>
+        <div className="lg:col-span-4">
+          <PlaylistSection playlists={userData.playlist || []} />
+        </div>
+      </div>
     </div>
   );
 };

@@ -1,7 +1,5 @@
 import Link from "next/link";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { ArrowUpRight, FolderOpen, ListChecks, Sparkles } from "lucide-react";
+import { ArrowUpRight, Folder } from "lucide-react";
 
 const PlaylistCard = ({ playlist }: { playlist: any }) => {
   const problemCount = playlist.problemInPlaylist?.length || 0;
@@ -9,52 +7,26 @@ const PlaylistCard = ({ playlist }: { playlist: any }) => {
   return (
     <Link
       href={`/playlists/${playlist.id}`}
-      className="group block h-full outline-none"
+      className="group flex items-start justify-between gap-3 rounded-lg border border-zinc-200 bg-zinc-50/50 p-3.5 transition-colors hover:border-zinc-300 hover:bg-zinc-100/70 dark:border-zinc-800/80 dark:bg-zinc-900/40 dark:hover:border-zinc-700 dark:hover:bg-zinc-900"
     >
-      <Card className="relative isolate h-full overflow-hidden rounded-2xl border-border/60 bg-card/60 shadow-sm backdrop-blur-xl transition-all duration-300 hover:-translate-y-1 hover:border-violet-500/40 hover:shadow-xl hover:shadow-violet-500/8 group-focus-visible:ring-2 group-focus-visible:ring-primary">
-        {/* Background Glow */}
-        <div className="pointer-events-none absolute -right-12 -top-12 -z-10 size-40 rounded-full bg-violet-500/10 blur-3xl transition-all duration-500 group-hover:bg-violet-500/20" />
-
-        <CardContent className="flex h-full flex-col gap-6 p-5 sm:p-6">
-          {/* Icon and Arrow */}
-          <div className="flex items-center justify-between">
-            <div className="rounded-2xl border border-violet-500/10 bg-linear-to-br from-violet-500/15 to-blue-500/10 p-3.5 text-violet-500 transition-transform duration-300 group-hover:scale-110">
-              <FolderOpen className="size-6" />
-            </div>
-
-            <div className="rounded-full border border-border/60 p-2 transition-all duration-300 group-hover:border-violet-500/30 group-hover:bg-violet-500/10 group-hover:text-violet-500">
-              <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </div>
-          </div>
-
-          {/* Playlist Details */}
-          <div className="flex-1 space-y-2">
-            <h3 className="line-clamp-1 text-base font-bold tracking-tight">
-              {playlist.name}
-            </h3>
-
-            <p className="line-clamp-2 min-h-10 text-sm leading-relaxed text-muted-foreground">
-              {playlist.description || "Your personal coding collection"}
+      <div className="flex min-w-0 items-start gap-3">
+        <Folder className="mt-0.5 size-4 shrink-0 text-zinc-400 group-hover:text-blue-500 dark:text-zinc-500 dark:group-hover:text-blue-400" />
+        <div className="min-w-0">
+          <h3 className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
+            {playlist.name}
+          </h3>
+          {playlist.description && (
+            <p className="mt-0.5 line-clamp-1 text-xs text-zinc-500 dark:text-zinc-400">
+              {playlist.description}
             </p>
-          </div>
+          )}
+          <p className="mt-1.5 font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
+            {problemCount} {problemCount === 1 ? "problem" : "problems"}
+          </p>
+        </div>
+      </div>
 
-          {/* Footer */}
-          <div className="flex items-center justify-between gap-2 border-t border-border/50 pt-4">
-            <Badge
-              variant="secondary"
-              className="gap-1.5 rounded-lg bg-violet-500/10 text-violet-500 hover:bg-violet-500/15"
-            >
-              <ListChecks className="size-3.5" />
-              {problemCount} Problems
-            </Badge>
-
-            <span className="flex items-center gap-1 text-xs font-semibold text-muted-foreground transition-colors group-hover:text-violet-500">
-              Open Playlist
-              <Sparkles className="size-3" />
-            </span>
-          </div>
-        </CardContent>
-      </Card>
+      <ArrowUpRight className="size-4 shrink-0 text-zinc-400 transition-colors group-hover:text-zinc-700 dark:text-zinc-500 dark:group-hover:text-zinc-200" />
     </Link>
   );
 };

@@ -1,27 +1,36 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Code2, ChevronDown, History } from "lucide-react";
+import { ChevronDown, Code2 } from "lucide-react";
 import SubmissionItem from "./submission-items";
 
-const SubmissionHistory = ({ submissions }: { submissions: any[] }) => {
+type FilterMode = "ALL" | "ACCEPTED" | "FAILED";
+
+const SubmissionHistory = ({ submissions = [] }: { submissions: any[] }) => {
   const [expandedProblems, setExpandedProblems] = useState<string[]>([]);
+  const [filter, setFilter] = useState<FilterMode>("ALL");
+
+  const filteredSubmissions = useMemo(() => {
+    if (filter === "ALL") return submissions;
+    return submissions.filter((sub) => {
+      const isAccepted = String(sub.status).toUpperCase() === "ACCEPTED";
+      return filter === "ACCEPTED" ? isAccepted : !isAccepted;
+    });
+  }, [submissions, filter]);
 
   const groupedSubmissions = useMemo(() => {
     const groups = new Map<string, any>();
 
-    submissions.forEach((submission) => {
+    filteredSubmissions.forEach((submission) => {
       const problemId = submission.problemId;
-
       if (!groups.has(problemId)) {
         groups.set(problemId, {
           problem: submission.problem,
           submissions: [],
         });
       }
-
       groups.get(problemId).submissions.push(submission);
     });
 
@@ -30,7 +39,7 @@ const SubmissionHistory = ({ submissions }: { submissions: any[] }) => {
         new Date(b[1].submissions[0].createdAt).getTime() -
         new Date(a[1].submissions[0].createdAt).getTime(),
     );
-  }, [submissions]);
+  }, [filteredSubmissions]);
 
   const toggleExpand = (problemId: string) => {
     setExpandedProblems((prev) =>
@@ -41,32 +50,46 @@ const SubmissionHistory = ({ submissions }: { submissions: any[] }) => {
   };
 
   return (
-    <Card className="group rounded-2xl border border-border/50 bg-card/50 p-4 sm:p-5 shadow-sm backdrop-blur-xl transition-all duration-300 hover:border-primary/20 hover:shadow-lg">
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <div className="space-y-1">
-            <CardTitle className="flex items-center gap-2">
-              <History className="h-5 w-5 text-primary" />
-              Submission History
-            </CardTitle>
-
-            <p className="text-sm text-muted-foreground">
-              Track your coding attempts problem by problem
-            </p>
-          </div>
-
-          <div className="rounded-xl bg-primary/10 p-3">
-            <Code2 className="h-5 w-5 text-primary" />
-          </div>
+    <section className="rounded-xl border border-zinc-200 bg-white dark:border-zinc-800/80 dark:bg-[#0c0f17]">
+      <div className="flex flex-col justify-between gap-3 border-b border-zinc-200 px-5 py-4 dark:border-zinc-800/80 sm:flex-row sm:items-center">
+        <div>
+          <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            Recent Submissions
+          </h2>
+          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+            Grouped by problem
+          </p>
         </div>
-      </CardHeader>
 
-      <CardContent>
+        <div className="inline-flex w-fit items-center rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 dark:border-zinc-800 dark:bg-zinc-900">
+          {(
+            [
+              { id: "ALL", label: "All" },
+              { id: "ACCEPTED", label: "Accepted" },
+              { id: "FAILED", label: "Attempted" },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setFilter(tab.id)}
+              className={`rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
+                filter === tab.id
+                  ? "bg-white text-zinc-900 shadow-xs dark:bg-zinc-800 dark:text-zinc-100"
+                  : "text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-200"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="p-5">
         {groupedSubmissions.length > 0 ? (
-          <div className="space-y-5">
+          <div className="space-y-4">
             {groupedSubmissions.map(([problemId, group]) => {
               const isExpanded = expandedProblems.includes(problemId);
-
               const visibleSubmissions = isExpanded
                 ? group.submissions
                 : group.submissions.slice(0, 2);
@@ -74,34 +97,36 @@ const SubmissionHistory = ({ submissions }: { submissions: any[] }) => {
               return (
                 <div
                   key={problemId}
-                  className="rounded-xl border border-border/60 bg-background/50 p-4 space-y-4"
+                  className="space-y-3 rounded-lg border border-zinc-200 bg-zinc-50/50 p-4 dark:border-zinc-800/80 dark:bg-zinc-900/40"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="space-y-1">
-                      <a
+                  <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-center">
+                    <div>
+                      <Link
                         href={`/problems/${problemId}`}
-                        className="text-base font-semibold tracking-tight transition-colors hover:text-primary"
+                        className="text-sm font-medium text-zinc-900 hover:text-blue-600 dark:text-zinc-100 dark:hover:text-blue-400"
                       >
                         {group.problem?.title || "Unknown Problem"}
-                      </a>
-
-                      <p className="text-xs text-muted-foreground">
+                      </Link>
+                      <p className="text-xs text-zinc-500 dark:text-zinc-400">
                         {group.submissions.length}{" "}
                         {group.submissions.length === 1
-                          ? "Submission"
-                          : "Submissions"}
+                          ? "submission"
+                          : "submissions"}
                       </p>
                     </div>
 
-                    <span className="text-xs font-medium text-muted-foreground">
-                      Latest attempt:{" "}
+                    <span className="font-mono text-[11px] text-zinc-500 dark:text-zinc-400">
                       {new Date(
                         group.submissions[0].createdAt,
-                      ).toLocaleDateString("en-IN")}
+                      ).toLocaleDateString("en-IN", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                      })}
                     </span>
                   </div>
 
-                  <div className="space-y-3">
+                  <div className="space-y-2">
                     {visibleSubmissions.map((submission: any) => (
                       <SubmissionItem
                         key={submission.id}
@@ -114,13 +139,14 @@ const SubmissionHistory = ({ submissions }: { submissions: any[] }) => {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="w-full gap-2rounded-xl text-xs font-semibold text-primary hover:bg-primary/5"
+                      className="h-8 w-full gap-1.5 text-xs text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
                       onClick={() => toggleExpand(problemId)}
                     >
-                      {isExpanded ? "View Less" : "View More"}
-
+                      {isExpanded
+                        ? "Show less"
+                        : `Show all ${group.submissions.length}`}
                       <ChevronDown
-                        className={`size-4 transition-transform duration-300 ${
+                        className={`size-3.5 transition-transform ${
                           isExpanded ? "rotate-180" : ""
                         }`}
                       />
@@ -131,25 +157,32 @@ const SubmissionHistory = ({ submissions }: { submissions: any[] }) => {
             })}
           </div>
         ) : (
-          <div className="py-12 text-center space-y-3">
-            <Code2 className="h-10 w-10 mx-auto text-muted-foreground" />
-
-            <h3 className="font-semibold">No Submissions Yet</h3>
-
-            <p className="text-sm text-muted-foreground">
-              Start solving problems to build your coding history.
+          <div className="flex flex-col items-center justify-center py-12 text-center">
+            <Code2 className="size-8 text-zinc-300 dark:text-zinc-700" />
+            <h3 className="mt-3 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+              {filter === "ALL"
+                ? "No submissions yet"
+                : "No matching submissions"}
+            </h3>
+            <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">
+              {filter === "ALL"
+                ? "Solve a problem to see your submission history here."
+                : "Try switching the filter above."}
             </p>
-
-            <Button
-              variant="outline"
-              onClick={() => window.location.assign("/problems")}
-            >
-              Explore Problems
-            </Button>
+            {filter === "ALL" && (
+              <Button
+                asChild
+                variant="outline"
+                size="sm"
+                className="mt-4 h-8 rounded-lg border-zinc-200 text-xs dark:border-zinc-800"
+              >
+                <Link href="/problems">Explore Problems</Link>
+              </Button>
+            )}
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 };
 

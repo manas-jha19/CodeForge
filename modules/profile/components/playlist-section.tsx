@@ -1,49 +1,54 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ListVideo, FolderOpen } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Folder } from "lucide-react";
 import PlaylistCard from "./playlist-card";
 
-const PlaylistSection = ({ playlists }: { playlists: any[] }) => {
+const PlaylistSection = ({ playlists = [] }: { playlists: any[] }) => {
   return (
-    <Card className="border-border/50 bg-background/60 backdrop-blur-xl">
-      <CardHeader>
-        <div className="flex items-center justify-between">
-          <div className="space-y-1">
-            <CardTitle className="flex items-center gap-2">
-              <ListVideo className="size-5 text-violet-500" />
-              My Playlists
-            </CardTitle>
-
-            <p className="text-sm text-muted-foreground">
-              Your personal problem collections
-            </p>
-          </div>
-
-          <div className="rounded-xl border border-violet-500/20 bg-violet-500/10 p-3">
-            <FolderOpen className="size-5 text-violet-500" />
-          </div>
+    <section className="rounded-xl border border-zinc-200 bg-white dark:border-zinc-800/80 dark:bg-[#0c0f17]">
+      <div className="flex items-center justify-between border-b border-zinc-200 px-5 py-4 dark:border-zinc-800/80">
+        <div>
+          <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+            Playlists
+          </h2>
+          <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+            Saved problem sheets
+          </p>
         </div>
-      </CardHeader>
 
-      <CardContent>
+        <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+          {playlists.length}
+        </span>
+      </div>
+
+      <div className="p-5">
         {playlists.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="space-y-2.5">
             {playlists.map((playlist) => (
               <PlaylistCard key={playlist.id} playlist={playlist} />
             ))}
           </div>
         ) : (
-          <div className="py-12 text-center space-y-3">
-            <FolderOpen className="h-10 w-10 mx-auto text-muted-foreground" />
-
-            <h3 className="font-semibold">No Playlists Created</h3>
-
-            <p className="text-sm text-muted-foreground">
-              Create playlists to organize your favorite problems.
+          <div className="flex flex-col items-center justify-center py-10 text-center">
+            <Folder className="size-8 text-zinc-300 dark:text-zinc-700" />
+            <h3 className="mt-3 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+              No playlists yet
+            </h3>
+            <p className="mt-1 max-w-[200px] text-xs text-zinc-500 dark:text-zinc-400">
+              Save problems into playlists from the Problems page.
             </p>
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="mt-4 h-8 rounded-lg border-zinc-200 text-xs dark:border-zinc-800"
+            >
+              <Link href="/problems">Browse Problems</Link>
+            </Button>
           </div>
         )}
-      </CardContent>
-    </Card>
+      </div>
+    </section>
   );
 };
 

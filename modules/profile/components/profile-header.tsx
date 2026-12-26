@@ -1,92 +1,92 @@
+import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { CalendarDays, Mail, ShieldCheck, Sparkles } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Calendar, Mail, Plus } from "lucide-react";
 
 const ProfileHeader = ({ userData }: { userData: any }) => {
   const fullName =
     `${userData.firstName || ""} ${userData.lastName || ""}`.trim() ||
     "CodeForge User";
 
+  const isAdmin = userData.role === "ADMIN";
+
   return (
-    <Card className="group relative isolate overflow-hidden rounded-3xl border border-border/60 bg-card/70 shadow-lg shadow-primary/3 backdrop-blur-2xl">
-      {/* Background decoration */}
-      <div className="absolute inset-0 -z-10 bg-linear-to-br from-blue-500/9 via-transparent to-violet-500/12" />
+    <section className="rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800/80 dark:bg-[#0c0f17]">
+      <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-center">
+        {/* Left: Avatar + Info */}
+        <div className="flex items-center gap-4">
+          <Avatar className="size-16 border border-zinc-200 dark:border-zinc-800 sm:size-20">
+            <AvatarImage src={userData.imageUrl || ""} alt={fullName} />
+            <AvatarFallback className="bg-zinc-100 text-xl font-semibold text-zinc-700 dark:bg-zinc-800 dark:text-zinc-200">
+              {fullName.charAt(0).toUpperCase()}
+            </AvatarFallback>
+          </Avatar>
 
-      <div className="absolute -right-24 -top-32 -z-10 size-80 rounded-full bg-violet-500/10 blur-[100px]" />
+          <div className="min-w-0 space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100 sm:text-2xl">
+                {fullName}
+              </h1>
 
-      <div className="absolute -bottom-32 -left-20 -z-10 size-72 rounded-full bg-blue-500/10 blur-[100px]" />
-
-      <CardContent className="relative p-6 sm:p-9 lg:p-10">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-          {/* Avatar */}
-          <div className="relative shrink-0">
-            <div className="absolute -inset-1 rounded-full bg-linear-to-br from-blue-500 via-violet-500 to-pink-500 opacity-80 blur-[2px]" />
-
-            <Avatar className="relative size-24 border-[3px] border-background shadow-xl sm:size-28">
-              <AvatarImage src={userData.imageUrl || ""} alt={fullName} />
-              <AvatarFallback className="bg-primary/10 text-3xl font-bold">
-                {fullName.charAt(0).toUpperCase()}
-              </AvatarFallback>
-            </Avatar>
-
-            <div className="absolute bottom-1 right-1 size-5 rounded-full border-[3px] border-background bg-emerald-500" />
-          </div>
-
-          {/* User information */}
-          <div className="min-w-0 flex-1 space-y-4">
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center gap-3">
-                <h1 className="text-2xl font-bold tracking-tight sm:text-3xl lg:text-4xl">
-                  {fullName}
-                </h1>
-
+              {isAdmin && (
                 <Badge
                   variant="outline"
-                  className="gap-1.5 border-primary/20 bg-primary/10 px-2.5 py-1 text-primary"
+                  className="rounded-md border-blue-500/30 bg-blue-500/10 px-2 py-0.5 text-[11px] font-medium text-blue-600 dark:text-blue-400"
                 >
-                  <ShieldCheck className="size-3.5" />
-                  {userData.role}
+                  Admin
                 </Badge>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-sm font-medium text-muted-foreground">
-                  @{userData.username}
-                </span>
-
-                <span className="text-muted-foreground/40">•</span>
-
-                <span className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                  <Sparkles className="size-3.5 text-violet-500" />
-                  CodeForge Developer
-                </span>
-              </div>
+              )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <div className="rounded-lg bg-primary/10 p-1.5">
-                  <Mail className="size-3.5 text-primary" />
-                </div>
-                <span className="break-all">{userData.email}</span>
-              </div>
+            <p className="font-mono text-xs text-zinc-500 dark:text-zinc-400">
+              @{userData.username}
+            </p>
 
-              <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <div className="rounded-lg bg-violet-500/10 p-1.5">
-                  <CalendarDays className="size-3.5 text-violet-500" />
-                </div>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+              <span className="flex items-center gap-1.5">
+                <Mail className="size-3.5" />
+                <span className="break-all">{userData.email}</span>
+              </span>
+
+              <span className="flex items-center gap-1.5">
+                <Calendar className="size-3.5" />
                 Joined{" "}
                 {new Date(userData.createdAt).toLocaleDateString("en-IN", {
                   month: "short",
                   year: "numeric",
                 })}
-              </div>
+              </span>
             </div>
           </div>
         </div>
-      </CardContent>
-    </Card>
+
+        {/* Right: Actions */}
+        <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">
+          <Button
+            asChild
+            size="sm"
+            className="h-9 rounded-lg bg-blue-600 px-4 text-xs font-medium text-white hover:bg-blue-700"
+          >
+            <Link href="/problems">Practice Problems</Link>
+          </Button>
+
+          {isAdmin && (
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-9 gap-1.5 rounded-lg border-zinc-200 bg-transparent px-3.5 text-xs font-medium text-zinc-700 hover:bg-zinc-100 dark:border-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-800/60"
+            >
+              <Link href="/create-problem">
+                <Plus className="size-3.5" />
+                Create Problem
+              </Link>
+            </Button>
+          )}
+        </div>
+      </div>
+    </section>
   );
 };
 
