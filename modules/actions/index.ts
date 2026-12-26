@@ -2,6 +2,7 @@
 import { getCurrentUserData } from "../auth/actions";
 import { prisma } from "@/lib/db";
 import { getLanguageName, pollBatchResults, submitBatch } from "@/lib/judge0";
+import { revalidatePath } from "next/cache";
 import type { ProblemTestCase } from "@/lib/types";
 
 export const getAllProblems = async () => {
@@ -69,6 +70,26 @@ export const getProblemById = async (id: string) => {
       success: false,
       error: "Failed to fetch problem",
     };
+  }
+};
+
+export const deleteProblem = async (problemId: string) => {
+  const user = await getCurrentUserData();
+
+  if (!user || user.role !== "ADMIN") {
+    return { success: false, error: "Unauthorized: Admin access required" };
+  }
+
+  try {
+    await prisma.problem.delete({
+      where: { id: problemId },
+    });
+    revalidatePath("/problems");
+    revalidatePath("/profile");
+    return { success: true };
+  } catch (error) {
+    console.error("Error deleting problem:", error);
+    return { success: false, error: "Failed to delete problem" };
   }
 };
 

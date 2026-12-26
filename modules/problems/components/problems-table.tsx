@@ -18,6 +18,9 @@ import { ProblemsPagination } from "./problems-pagination";
 import { usePlaylistAction } from "@/modules/playlists/use-playlist-action";
 import CreatePlaylistModal from "@/modules/playlists/components/create-playlist";
 import AddToPlaylistModal from "@/modules/playlists/components/add-to-playlist";
+import { useRouter } from "next/navigation";
+import { deleteProblem } from "@/modules/actions";
+import { toast } from "sonner";
 
 const ProblemsTable = ({ problems = [], user }: any) => {
   const filters = useProblemFilters(problems);
@@ -72,6 +75,21 @@ const ProblemsTable = ({ problems = [], user }: any) => {
     filters.setSelectedTag(filters.selectedTag === tag ? "ALL" : tag);
   };
 
+  const router = useRouter();
+  const handleDelete = async (problemId: string) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this problem?",
+    );
+    if (!confirmed) return;
+    const res = await deleteProblem(problemId);
+    if (res.success) {
+      toast.success("Problem Deleted successfully !");
+      router.refresh();
+    } else {
+      toast.error(res.error || "Failed to Delete problem");
+    }
+  };
+
   return (
     <div className="mx-auto w-full max-w-6xl space-y-5 px-4 sm:px-6">
       <ProblemsHeader
@@ -96,18 +114,18 @@ const ProblemsTable = ({ problems = [], user }: any) => {
       />
 
       {/* Frosted Glass Table Card (Matches Navbar Optical Recipe) */}
-      <div className="relative overflow-hidden rounded-2xl border border-zinc-200/85 bg-white/80 ring-1 ring-zinc-950/[0.04] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_12px_36px_-14px_rgba(15,23,42,0.09)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/[0.1] dark:bg-[#070b14]/78 dark:ring-white/[0.02] dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_50px_-16px_rgba(0,0,0,0.75)]">
+      <div className="relative overflow-hidden rounded-2xl border border-zinc-200/85 bg-white/80 ring-1 ring-zinc-950/4 shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_12px_36px_-14px_rgba(15,23,42,0.09)] backdrop-blur-2xl backdrop-saturate-150 dark:border-white/10 dark:bg-[#070b14]/78 dark:ring-white/2 dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_50px_-16px_rgba(0,0,0,0.75)]">
         {/* Signature Top 1px Specular Highlight */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-blue-500/35 to-transparent dark:via-cyan-400/45"
+          className="pointer-events-none absolute inset-x-10 top-0 h-px bg-linear-to-r from-transparent via-blue-500/35 to-transparent dark:via-cyan-400/45"
         />
 
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
-              <TableRow className="border-b border-zinc-200/80 bg-zinc-50/70 hover:bg-zinc-50/70 dark:border-white/[0.07] dark:bg-white/[0.02] dark:hover:bg-white/[0.02]">
-                <TableHead className="h-11 w-[68px] pl-5 text-center text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+              <TableRow className="border-b border-zinc-200/80 bg-zinc-50/70 hover:bg-zinc-50/70 dark:border-white/[0.07] dark:bg-white/2 dark:hover:bg-white/2">
+                <TableHead className="h-11 w-17 pl-5 text-center text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
                   Status
                 </TableHead>
                 <TableHead className="h-11 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
@@ -116,10 +134,10 @@ const ProblemsTable = ({ problems = [], user }: any) => {
                 <TableHead className="h-11 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
                   Topics
                 </TableHead>
-                <TableHead className="h-11 w-[124px] text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+                <TableHead className="h-11 w-31 text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
                   Difficulty
                 </TableHead>
-                <TableHead className="h-11 w-[136px] pr-5 text-right text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
+                <TableHead className="h-11 w-34 pr-5 text-right text-[11px] font-semibold uppercase tracking-[0.08em] text-zinc-500 dark:text-zinc-400">
                   Actions
                 </TableHead>
               </TableRow>
@@ -133,7 +151,7 @@ const ProblemsTable = ({ problems = [], user }: any) => {
                     problem={problem}
                     rowNumber={pagination.displayRange.start + idx}
                     user={user}
-                    onDelete={() => {}}
+                    onDelete={handleDelete}
                     onSave={playlist.openAddToPlaylist}
                     onTagClick={handleToggleTag}
                     activeTag={filters.selectedTag}
