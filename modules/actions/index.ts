@@ -2,12 +2,19 @@
 import { getCurrentUserData } from "../auth/actions";
 import { prisma } from "@/lib/db";
 import { getLanguageName, pollBatchResults, submitBatch } from "@/lib/judge0";
+import type { ProblemTestCase } from "@/lib/types";
 
 export const getAllProblems = async () => {
   const user = await getCurrentUserData();
+
   try {
     const problems = await prisma.problem.findMany({
-      include: {
+      select: {
+        id: true,
+        title: true,
+        difficulty: true,
+        tags: true,
+        createdAt: true,
         solvedBy: {
           where: {
             userId: user?.id ?? "",
@@ -34,7 +41,22 @@ export const getAllProblems = async () => {
 export const getProblemById = async (id: string) => {
   try {
     const problem = await prisma.problem.findUnique({
-      where: { id: id },
+      where: { id },
+      select: {
+        id: true,
+        title: true,
+        description: true,
+        difficulty: true,
+        tags: true,
+        example: true,
+        constraints: true,
+        hints: true,
+        editorial: true,
+        codeSnippets: true,
+        testCases: true,
+        createdAt: true,
+        updatedAt: true,
+      },
     });
 
     return {
@@ -42,7 +64,7 @@ export const getProblemById = async (id: string) => {
       data: problem,
     };
   } catch (error) {
-    console.log("Problem fetching error", error);
+    console.error("Problem fetching error", error);
     return {
       success: false,
       error: "Failed to fetch problem",
@@ -53,22 +75,36 @@ export const getProblemById = async (id: string) => {
 export const executeCode = async (
   source_code: string,
   language_id: number,
-  stdin: string[],
-  expected_outputs: string[],
   id: string,
 ) => {
   const user = await getCurrentUserData();
   if (!user) {
     return { success: false, error: "Unauthorized" };
   }
+
   if (
-    !Array.isArray(stdin) ||
-    stdin.length === 0 ||
-    !Array.isArray(expected_outputs) ||
-    expected_outputs.length !== stdin.length
+    !source_code ||
+    typeof source_code !== "string" ||
+    source_code.length > 50000
   ) {
-    return { success: false, error: "Invalid testCases" };
+    return { success: false, error: "Invalid source code" };
   }
+
+  // Test cases hamesha database se fetch karo, client par trust mat karo
+  const problem = await prisma.problem.findUnique({
+    where: { id },
+    select: { testCases: true },
+  });
+
+  const dbTestCases =
+    (problem?.testCases as unknown as ProblemTestCase[]) ?? [];
+  if (!Array.isArray(dbTestCases) || dbTestCases.length === 0) {
+    return { success: false, error: "Problem test cases not found" };
+  }
+
+  const stdin = dbTestCases.map((tc) => tc.input);
+  const expected_outputs = dbTestCases.map((tc) => tc.output);
+
   const submissions = stdin.map((input) => ({
     source_code,
     language_id,
@@ -76,6 +112,7 @@ export const executeCode = async (
     base64_encoded: false,
     wait: false,
   }));
+
   const submitResponse = await submitBatch(submissions);
   const tokens = submitResponse.map((res: any) => res.token);
   const results = await pollBatchResults(tokens);
@@ -102,7 +139,7 @@ export const executeCode = async (
 
   const submission = await prisma.submission.create({
     data: {
-      userId: user?.id,
+      userId: user.id,
       problemId: id,
       sourceCode: source_code,
       language: getLanguageName(language_id),
@@ -167,11 +204,17 @@ export const getAllSubmissionByCurrentUserForProblem = async (
   problemId: string,
 ) => {
   const user = await getCurrentUserData();
+  if (!user) {
+    return { success: false, error: "Unauthorized", data: [] };
+  }
 
   const submissions = await prisma.submission.findMany({
     where: {
-      problemId: problemId,
-      userId: user?.id,
+      problemId,
+      userId: user.id,
+    },
+    orderBy: {
+      createdAt: "desc",
     },
   });
   return {

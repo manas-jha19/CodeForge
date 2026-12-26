@@ -3,7 +3,10 @@ import type { Problem } from "@/generated/prisma/browser";
 import { useEffect, useState } from "react";
 
 export function useProblem(id: string) {
-  const [problem, setProblem] = useState<Problem | null>(null);
+  const [problem, setProblem] = useState<Omit<
+    Problem,
+    "referenceSolutions" | "userId"
+  > | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {

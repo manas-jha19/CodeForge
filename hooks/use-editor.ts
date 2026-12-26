@@ -30,17 +30,8 @@ export function useEditor(problem: any, initialLanguage = "JAVASCRIPT") {
     try {
       setIsSubmitting(true);
       const language_id = getJudge0LanguageId(selectedLanguage);
-      const testCases = (problem.testCases as ProblemTestCase[]) ?? [];
-      const stdin = testCases.map((tc) => tc.input);
-      const expected_outputs = testCases.map((tc) => tc.output);
 
-      const res = await executeCode(
-        code,
-        language_id,
-        stdin,
-        expected_outputs,
-        problem.id,
-      );
+      const res = await executeCode(code, language_id, problem.id);
 
       setExecutionResponse(res as ExecutionResponse);
 
