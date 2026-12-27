@@ -34,7 +34,7 @@ const PlaylistSection = ({ playlists = [] }: { playlists: any[] }) => {
             <h3 className="mt-3 text-sm font-medium text-zinc-900 dark:text-zinc-100">
               No playlists yet
             </h3>
-            <p className="mt-1 max-w-[200px] text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="mt-1 max-w-50 text-xs text-zinc-500 dark:text-zinc-400">
               Save problems into playlists from the Problems page.
             </p>
             <Button

@@ -223,10 +223,10 @@ const ProfileStats = ({ userData }: { userData: any }) => {
 
             <div className="flex items-center gap-1 text-[11px] text-zinc-500 dark:text-zinc-400">
               <span className="mr-0.5">Less</span>
-              <span className="size-2.5 rounded-[2px] bg-zinc-200/80 dark:bg-zinc-800/80" />
-              <span className="size-2.5 rounded-[2px] bg-emerald-300 dark:bg-emerald-900" />
-              <span className="size-2.5 rounded-[2px] bg-emerald-500 dark:bg-emerald-700" />
-              <span className="size-2.5 rounded-[2px] bg-emerald-600 dark:bg-emerald-500" />
+              <span className="size-2.5 rounded-xs bg-zinc-200/80 dark:bg-zinc-800/80" />
+              <span className="size-2.5 rounded-xs bg-emerald-300 dark:bg-emerald-900" />
+              <span className="size-2.5 rounded-xs bg-emerald-500 dark:bg-emerald-700" />
+              <span className="size-2.5 rounded-xs bg-emerald-600 dark:bg-emerald-500" />
               <span className="ml-0.5">More</span>
             </div>
           </div>
@@ -238,7 +238,7 @@ const ProfileStats = ({ userData }: { userData: any }) => {
                 {monthLabels.map((label, idx) => (
                   <span
                     key={idx}
-                    className="w-[11px] text-[10px] text-zinc-400 dark:text-zinc-500"
+                    className="w-2.75 text-[10px] text-zinc-400 dark:text-zinc-500"
                   >
                     {label}
                   </span>
@@ -247,7 +247,7 @@ const ProfileStats = ({ userData }: { userData: any }) => {
 
               <div className="flex gap-2">
                 {/* Weekday labels */}
-                <div className="grid grid-rows-7 gap-1 text-[10px] leading-[11px] text-zinc-400 dark:text-zinc-500">
+                <div className="grid grid-rows-7 gap-1 text-[10px] leading-2.75 text-zinc-400 dark:text-zinc-500">
                   <span />
                   <span>Mon</span>
                   <span />
@@ -269,7 +269,7 @@ const ProfileStats = ({ userData }: { userData: any }) => {
                               ? `${day.key}: ${day.count} ${day.count === 1 ? "submission" : "submissions"}`
                               : undefined
                           }
-                          className={`size-[11px] rounded-[2px] ${getCellColor(day.count)}`}
+                          className={`size-2.75 rounded-xs ${getCellColor(day.count)}`}
                         />
                       ))}
                     </div>
